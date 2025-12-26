@@ -43,17 +43,22 @@ app.get('/', (req, res) => {
     res.json({ message: 'Welcome to EduCourse API' });
 });
 
-// Start Server
-const startServer = async () => {
-    const isConnected = await testConnection();
-    if (isConnected) {
-        app.listen(PORT, () => {
-            console.log(`🚀 Server running on http://localhost:${PORT}`);
-        });
-    } else {
-        console.error('❌ Server failed to start due to database connection error');
-        process.exit(1);
-    }
-};
+// Export app for Vercel
+export default app;
 
-startServer();
+// Start Server (only if not running in a serverless environment like Vercel)
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+    const startServer = async () => {
+        const isConnected = await testConnection();
+        if (isConnected) {
+            app.listen(PORT, () => {
+                console.log(`🚀 Server running on http://localhost:${PORT}`);
+            });
+        } else {
+            console.error('❌ Server failed to start due to database connection error');
+            // Don't exit on Vercel, but log error
+            if (!process.env.VERCEL) process.exit(1);
+        }
+    };
+    startServer();
+}
